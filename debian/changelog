@@ -1,3 +1,14 @@
+doh (1.1.2) UNRELEASED; urgency=medium
+
+  * resolve Trivy dependency advisories by upgrading x/net to v0.62.0,
+    x/mod to v0.42.0, and x/sys to v0.49.0; update related modules
+    and require Go 1.26.0.
+  * restore rrtree package declaration and correct NSEC3 salt formatting.
+  * release DoH timeout contexts and use named DNS question fields
+    to pass full repository build, vet, and race tests.
+
+ -- Shell.Xu <shell909090@gmail.com>  Wed, 28 Oct 2026 12:42:12 +0800
+
 doh (1.1.1) unstable; urgency=medium
 
   * fix "can't parse subnet" issue

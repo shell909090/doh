@@ -1,6 +1,6 @@
 module github.com/shell909090/doh
 
-go 1.24
+go 1.26.0
 
 require (
 	github.com/miekg/dns v1.1.68
@@ -8,9 +8,9 @@ require (
 )
 
 require (
-	golang.org/x/mod v0.24.0 // indirect
-	golang.org/x/net v0.40.0 // indirect
-	golang.org/x/sync v0.14.0 // indirect
-	golang.org/x/sys v0.33.0 // indirect
-	golang.org/x/tools v0.33.0 // indirect
+	golang.org/x/mod v0.42.0 // indirect
+	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/sync v0.23.0 // indirect
+	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/tools v0.51.0 // indirect
 )

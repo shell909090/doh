@@ -63,7 +63,9 @@ func (cli *GoogleClient) Url() (u string) {
 
 func (cli *GoogleClient) Exchange(ctx context.Context, quiz *dns.Msg) (ans *dns.Msg, err error) {
 	if cli.Timeout != 0 {
-		ctx, _ = context.WithTimeout(ctx, time.Duration(cli.Timeout)*time.Millisecond)
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, time.Duration(cli.Timeout)*time.Millisecond)
+		defer cancel()
 	}
 
 	req, err := http.NewRequestWithContext(ctx, "GET", cli.URL, nil)
@@ -254,9 +256,9 @@ func (msg *DNSMsg) TranslateAnswer(quiz *dns.Msg) (ans *dns.Msg, err error) {
 	for idx, q := range msg.Question {
 		ans.Question = append(ans.Question,
 			dns.Question{
-				q.Name,
-				uint16(q.Type),
-				quiz.Question[idx].Qclass,
+				Name:   q.Name,
+				Qtype:  uint16(q.Type),
+				Qclass: quiz.Question[idx].Qclass,
 			})
 	}
 
@@ -615,7 +617,7 @@ func FromRR(rr dns.RR) (jr *DNSRR) {
 		jr.Data = fmt.Sprintf("%d %d %d %s", v.Flags, v.Protocol, v.Algorithm, v.PublicKey)
 	case *dns.NSEC3:
 		var datas []string = make([]string, 1)
-		datas[0] = fmt.Sprintf("%d %d %d %d %s %d %s", v.Hash, v.Flags, v.Iterations, v.SaltLength, v.SaltLength, v.HashLength, v.NextDomain)
+		datas[0] = fmt.Sprintf("%d %d %d %d %s %d %s", v.Hash, v.Flags, v.Iterations, v.SaltLength, v.Salt, v.HashLength, v.NextDomain)
 		for _, b := range v.TypeBitMap {
 			if s, ok := dns.TypeToString[b]; ok {
 				datas = append(datas, s)

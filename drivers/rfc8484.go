@@ -70,7 +70,9 @@ func (cli *Rfc8484Client) Exchange(ctx context.Context, quiz *dns.Msg) (ans *dns
 	}
 
 	if cli.Timeout != 0 {
-		ctx, _ = context.WithTimeout(ctx, time.Duration(cli.Timeout)*time.Millisecond)
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, time.Duration(cli.Timeout)*time.Millisecond)
+		defer cancel()
 	}
 
 	req, err := http.NewRequestWithContext(ctx, "POST", cli.URL, bytes.NewBuffer(bquiz))
