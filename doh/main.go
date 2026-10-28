@@ -53,7 +53,6 @@ func (cfg *Config) CreateService(cli drivers.Client) (srv drivers.Server) {
 // trace
 
 func main() {
-	var err error
 	var q Query
 	var Loglevel string
 	var ShowVersion bool
@@ -101,13 +100,18 @@ func main() {
 	}
 	logger.Debugf("%+v", cli)
 
+	run(cfg, cli, &q, Query, Profile)
+}
+
+func run(cfg *Config, cli drivers.Client, q *Query, query bool, profile string) {
+	var err error
 	switch {
-	case cfg.Service != nil && !Query:
-		if Profile != "" {
+	case cfg.Service != nil && !query:
+		if profile != "" {
 			go func() {
-				logger.Infof("golang profile %s", Profile)
+				logger.Infof("golang profile %s", profile)
 				logger.Infof("golang profile result: %s",
-					http.ListenAndServe(Profile, nil))
+					http.ListenAndServe(profile, nil))
 			}()
 		}
 

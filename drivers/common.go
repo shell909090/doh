@@ -214,3 +214,16 @@ func HttpSetEdns0Subnet(w http.ResponseWriter, req *http.Request, ecs1, ecs2 str
 	}
 	return
 }
+
+func clientSubnet(quiz *dns.Msg) *dns.EDNS0_SUBNET {
+	opt := quiz.IsEdns0()
+	if opt == nil {
+		return nil
+	}
+	for _, option := range opt.Option {
+		if subnet, ok := option.(*dns.EDNS0_SUBNET); ok {
+			return subnet
+		}
+	}
+	return nil
+}

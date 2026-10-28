@@ -78,24 +78,7 @@ func (q *Query) Prepare() {
 		}
 	}
 
-	if q.ResolvFile != "" {
-		cfg, err := dns.ClientConfigFromFile(q.ResolvFile)
-		if err != nil {
-			panic("no server and can't read resolv.conf")
-		}
-		// don't append, user can't overwrite resolv if it's append.
-		if len(q.URLs) == 0 {
-			for _, srv := range cfg.Servers {
-				q.URLs = append(q.URLs, q.FillURL(srv))
-			}
-		}
-		if drivers.Timeout == 0 {
-			drivers.Timeout = cfg.Timeout * 1000
-		}
-		if q.Tries == 0 {
-			q.Tries = cfg.Attempts
-		}
-	}
+	q.loadResolver()
 
 	logger.Debugf("%+v", q)
 	return
@@ -258,4 +241,26 @@ func (q *Query) QueryAll(cli drivers.Client) {
 		}
 	}
 	return
+}
+
+func (q *Query) loadResolver() {
+	if q.ResolvFile != "" {
+		cfg, err := dns.ClientConfigFromFile(q.ResolvFile)
+		if err != nil {
+			panic("no server and can't read resolv.conf")
+		}
+		// don't append, user can't overwrite resolv if it's append.
+		if len(q.URLs) == 0 {
+			for _, srv := range cfg.Servers {
+				q.URLs = append(q.URLs, q.FillURL(srv))
+			}
+		}
+		if drivers.Timeout == 0 {
+			drivers.Timeout = cfg.Timeout * 1000
+		}
+		if q.Tries == 0 {
+			q.Tries = cfg.Attempts
+		}
+	}
+
 }

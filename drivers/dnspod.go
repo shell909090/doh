@@ -55,13 +55,8 @@ func (cli *DnsPodClient) Exchange(ctx context.Context, quiz *dns.Msg) (ans *dns.
 	query.Add("ttl", "1")
 
 	opt := quiz.IsEdns0()
-	if opt != nil {
-		for _, o := range opt.Option {
-			if e, ok := o.(*dns.EDNS0_SUBNET); ok {
-				query.Add("ip", e.Address.String())
-				break
-			}
-		}
+	if e := clientSubnet(quiz); e != nil {
+		query.Add("ip", e.Address.String())
 	}
 
 	req.URL.RawQuery = query.Encode()
@@ -96,27 +91,8 @@ func (cli *DnsPodClient) Exchange(ctx context.Context, quiz *dns.Msg) (ans *dns.
 		Question: quiz.Question,
 	}
 
-	for _, rec := range strings.Split(sresp, ";") {
-		var n int = 0
-		if strings.Contains(rec, ",") {
-			r := strings.SplitN(rec, ",", 2)
-			n, err = strconv.Atoi(r[1])
-			if err != nil {
-				logger.Error(err.Error())
-				return
-			}
-			rec = r[0]
-		}
-		rr := &dns.A{
-			Hdr: dns.RR_Header{
-				Name:   quiz.Question[0].Name,
-				Rrtype: dns.TypeA,
-				Class:  quiz.Question[0].Qclass,
-				Ttl:    uint32(n),
-			},
-			A: net.ParseIP(rec),
-		}
-		ans.Answer = append(ans.Answer, rr)
+	if err = appendDnsPodRecords(ans, quiz, sresp); err != nil {
+		return
 	}
 
 	if opt != nil {
@@ -185,5 +161,32 @@ func (handler *DnsPodHandler) ServeHTTP(w http.ResponseWriter, req *http.Request
 
 	w.WriteHeader(http.StatusOK)
 	io.WriteString(w, strings.Join(secs, ";"))
+	return
+}
+
+func appendDnsPodRecords(ans, quiz *dns.Msg, sresp string) (err error) {
+	for _, rec := range strings.Split(sresp, ";") {
+		var n int = 0
+		if strings.Contains(rec, ",") {
+			r := strings.SplitN(rec, ",", 2)
+			n, err = strconv.Atoi(r[1])
+			if err != nil {
+				logger.Error(err.Error())
+				return
+			}
+			rec = r[0]
+		}
+		rr := &dns.A{
+			Hdr: dns.RR_Header{
+				Name:   quiz.Question[0].Name,
+				Rrtype: dns.TypeA,
+				Class:  quiz.Question[0].Qclass,
+				Ttl:    uint32(n),
+			},
+			A: net.ParseIP(rec),
+		}
+		ans.Answer = append(ans.Answer, rr)
+	}
+
 	return
 }

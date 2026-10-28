@@ -128,34 +128,8 @@ func (handler *Rfc8484Handler) ServeHTTP(w http.ResponseWriter, req *http.Reques
 	var err error
 	defer req.Body.Close()
 
-	var bdns []byte
-	switch req.Method {
-	case "GET":
-		err = req.ParseForm()
-		if err != nil {
-			logger.Error(err.Error())
-			w.WriteHeader(http.StatusBadRequest)
-			return
-		}
-
-		b64dns := req.Form.Get("dns")
-		bdns, err = base64.StdEncoding.DecodeString(b64dns)
-		if err != nil {
-			logger.Error(err.Error())
-			w.WriteHeader(http.StatusBadRequest)
-			return
-		}
-
-	case "POST":
-		bdns, err = ioutil.ReadAll(req.Body)
-		if err != nil {
-			logger.Error(err.Error())
-			w.WriteHeader(http.StatusBadRequest)
-			return
-		}
-
-	default:
-		w.WriteHeader(http.StatusBadRequest)
+	bdns, ok := readDNSRequest(w, req)
+	if !ok {
 		return
 	}
 
@@ -201,4 +175,40 @@ func (handler *Rfc8484Handler) ServeHTTP(w http.ResponseWriter, req *http.Reques
 	}
 
 	return
+}
+
+func readDNSRequest(w http.ResponseWriter, req *http.Request) ([]byte, bool) {
+	var err error
+	var bdns []byte
+	switch req.Method {
+	case "GET":
+		err = req.ParseForm()
+		if err != nil {
+			logger.Error(err.Error())
+			w.WriteHeader(http.StatusBadRequest)
+			return nil, false
+		}
+
+		b64dns := req.Form.Get("dns")
+		bdns, err = base64.StdEncoding.DecodeString(b64dns)
+		if err != nil {
+			logger.Error(err.Error())
+			w.WriteHeader(http.StatusBadRequest)
+			return nil, false
+		}
+
+	case "POST":
+		bdns, err = ioutil.ReadAll(req.Body)
+		if err != nil {
+			logger.Error(err.Error())
+			w.WriteHeader(http.StatusBadRequest)
+			return nil, false
+		}
+
+	default:
+		w.WriteHeader(http.StatusBadRequest)
+		return nil, false
+	}
+
+	return bdns, true
 }
