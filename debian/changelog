@@ -1,5 +1,11 @@
-doh (1.1.2) UNRELEASED; urgency=medium
+doh (1.1.2) unstable; urgency=medium
 
+  * add local quality gates for formatting, vet, race tests, coverage,
+    complexity, and compilation; require statement coverage above 50%.
+  * refactor DNS record conversion and HTTP request handling to meet
+    McCabe <= 10, cognitive complexity <= 15, and maintainability >= 30.
+  * add offline DNS protocol, record conversion, retry, configuration,
+    and record tree tests; raise statement coverage to 61.44%.
   * upgrade all modules to current latest versions, including miekg/dns
     v1.1.73, x/sync v0.24.0, x/tools v0.52.0, go-cmp v0.7.0,
     goldmark v1.8.6, and x/telemetry; verify all packages compile.
@@ -12,7 +18,7 @@ doh (1.1.2) UNRELEASED; urgency=medium
   * release DoH timeout contexts and use named DNS question fields
     to pass full repository build, vet, and race tests.
 
- -- Shell.Xu <shell909090@gmail.com>  Wed, 28 Oct 2026 12:42:12 +0800
+ -- Shell.Xu <shell909090@gmail.com>  Wed, 28 Oct 2026 13:02:55 +0800
 
 doh (1.1.1) unstable; urgency=medium
 
