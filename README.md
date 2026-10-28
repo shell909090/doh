@@ -23,6 +23,26 @@
 
 # Compile and Install
 
+## Quality gates
+
+Run `make test` before submitting changes. The checks run sequentially:
+Go formatting, `go vet`, race-enabled tests, statement coverage **>50%**,
+complexity checks, and compilation. Coverage includes `doh`, `drivers`,
+`iplist`, and `rrtree`, including packages without tests.
+
+Install golangci-lint v2.14.0 to run `make complexity` or `make lint`.
+The limits match goproxy: McCabe complexity <=10, cognitive complexity <=15,
+and maintainability index >=30. `make fmt` applies Go formatting;
+`make unittest` runs tests with the coverage gate.
+
+The weekly Trivy workflow remains a separate dependency scan. Existing public
+DNS integration scripts (`make testquery`) are not run automatically because
+they depend on external resolvers and terminate processes using `killall`.
+
+Current baseline (2026-10-28): formatting, vet, and race tests pass;
+coverage is 4.66% and complexity reports 12 violations. The local quality gates
+will fail until tests are added and complex functions are refactored.
+
 	make
 
 The executable file is placed under `bin/`. Copy it to wherever you like. Enjoy.

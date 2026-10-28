@@ -1,0 +1,19 @@
+version: "2"
+
+linters:
+  settings:
+    gocyclo:
+      # Allow McCabe <= 10; report scores > 10.
+      min-complexity: 10
+    gocognit:
+      # Allow cognitive complexity <= 15; report scores > 15.
+      min-complexity: 15
+    maintidx:
+      # Allow MI >= 30; report integer scores < 30.
+      under: 30
+
+issues:
+  # A function can violate multiple limits on the same line.
+  uniq-by-line: false
+  max-issues-per-linter: 0
+  max-same-issues: 0
