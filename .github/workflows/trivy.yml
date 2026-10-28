@@ -1,0 +1,36 @@
+name: Weekly Trivy scan
+
+on:
+  schedule:
+    # Sunday 09:23 Asia/Shanghai (01:23 UTC).
+    - cron: '23 1 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Dependency vulnerabilities
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require dependency manifest
+        run: test -s go.mod
+      - name: Scan for MEDIUM and higher vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: false
+          format: table
+          exit-code: '1'
+          timeout: 15m
+        env:
+          TRIVY_IGNOREFILE: /dev/null
