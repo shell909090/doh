@@ -1,5 +1,10 @@
 doh (1.1.2) UNRELEASED; urgency=medium
 
+  * upgrade all modules to current latest versions, including miekg/dns
+    v1.1.73, x/sync v0.24.0, x/tools v0.52.0, go-cmp v0.7.0,
+    goldmark v1.8.6, and x/telemetry; verify all packages compile.
+  * retain explicit indirect version requirements for tool dependencies
+    to keep the complete module graph on current versions.
   * resolve Trivy dependency advisories by upgrading x/net to v0.62.0,
     x/mod to v0.42.0, and x/sys to v0.49.0; update related modules
     and require Go 1.26.0.
