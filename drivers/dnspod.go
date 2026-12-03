@@ -165,11 +165,12 @@ func (handler *DnsPodHandler) ServeHTTP(w http.ResponseWriter, req *http.Request
 }
 
 func appendDnsPodRecords(ans, quiz *dns.Msg, sresp string) (err error) {
+	var records []dns.RR
 	for _, rec := range strings.Split(sresp, ";") {
-		var n int = 0
+		var ttl uint64
 		if strings.Contains(rec, ",") {
 			r := strings.SplitN(rec, ",", 2)
-			n, err = strconv.Atoi(r[1])
+			ttl, err = strconv.ParseUint(r[1], 10, 32)
 			if err != nil {
 				logger.Error(err.Error())
 				return
@@ -181,12 +182,13 @@ func appendDnsPodRecords(ans, quiz *dns.Msg, sresp string) (err error) {
 				Name:   quiz.Question[0].Name,
 				Rrtype: dns.TypeA,
 				Class:  quiz.Question[0].Qclass,
-				Ttl:    uint32(n),
+				Ttl:    uint32(ttl),
 			},
 			A: net.ParseIP(rec),
 		}
-		ans.Answer = append(ans.Answer, rr)
+		records = append(records, rr)
 	}
 
+	ans.Answer = append(ans.Answer, records...)
 	return
 }

@@ -23,6 +23,38 @@ func ParseUint(s string) (n uint64) {
 	return
 }
 
+// rrNumbers retains the first numeric field error while decoding a single record.
+type rrNumbers struct {
+	err error
+}
+
+func (p *rrNumbers) uint8(s string) uint8 {
+	if p.err != nil {
+		return 0
+	}
+	n, err := strconv.ParseUint(s, 10, 8)
+	p.err = err
+	return uint8(n)
+}
+
+func (p *rrNumbers) uint16(s string) uint16 {
+	if p.err != nil {
+		return 0
+	}
+	n, err := strconv.ParseUint(s, 10, 16)
+	p.err = err
+	return uint16(n)
+}
+
+func (p *rrNumbers) uint32(s string) uint32 {
+	if p.err != nil {
+		return 0
+	}
+	n, err := strconv.ParseUint(s, 10, 32)
+	p.err = err
+	return uint32(n)
+}
+
 type GoogleClient struct {
 	URL       string
 	Insecure  bool
@@ -425,14 +457,18 @@ func translateSOA(jr *DNSRR) (rr dns.RR, err error) {
 	if len(parts) < 7 {
 		return
 	}
+	var numbers rrNumbers
 	rr = &dns.SOA{
 		Ns:      parts[0],
 		Mbox:    parts[1],
-		Serial:  uint32(ParseUint(parts[2])),
-		Refresh: uint32(ParseUint(parts[3])),
-		Retry:   uint32(ParseUint(parts[4])),
-		Expire:  uint32(ParseUint(parts[5])),
-		Minttl:  uint32(ParseUint(parts[6])),
+		Serial:  numbers.uint32(parts[2]),
+		Refresh: numbers.uint32(parts[3]),
+		Retry:   numbers.uint32(parts[4]),
+		Expire:  numbers.uint32(parts[5]),
+		Minttl:  numbers.uint32(parts[6]),
+	}
+	if numbers.err != nil {
+		return nil, numbers.err
 	}
 	return
 }
@@ -482,9 +518,13 @@ func translateMX(jr *DNSRR) (rr dns.RR, err error) {
 	if len(parts) < 2 {
 		return
 	}
+	var numbers rrNumbers
 	rr = &dns.MX{
-		Preference: uint16(ParseUint(parts[0])),
+		Preference: numbers.uint16(parts[0]),
 		Mx:         parts[1],
+	}
+	if numbers.err != nil {
+		return nil, numbers.err
 	}
 	return
 }
@@ -520,11 +560,15 @@ func translateSRV(jr *DNSRR) (rr dns.RR, err error) {
 	if len(parts) < 4 {
 		return
 	}
+	var numbers rrNumbers
 	rr = &dns.SRV{
-		Priority: uint16(ParseUint(parts[0])),
-		Weight:   uint16(ParseUint(parts[1])),
-		Port:     uint16(ParseUint(parts[2])),
+		Priority: numbers.uint16(parts[0]),
+		Weight:   numbers.uint16(parts[1]),
+		Port:     numbers.uint16(parts[2]),
 		Target:   parts[3],
+	}
+	if numbers.err != nil {
+		return nil, numbers.err
 	}
 	return
 }
@@ -546,11 +590,15 @@ func translateDS(jr *DNSRR) (rr dns.RR, err error) {
 	if len(parts) < 4 {
 		return
 	}
+	var numbers rrNumbers
 	rr = &dns.DS{
-		KeyTag:     uint16(ParseUint(parts[0])),
-		Algorithm:  uint8(ParseUint(parts[1])),
-		DigestType: uint8(ParseUint(parts[2])),
+		KeyTag:     numbers.uint16(parts[0]),
+		Algorithm:  numbers.uint8(parts[1]),
+		DigestType: numbers.uint8(parts[2]),
 		Digest:     parts[3],
+	}
+	if numbers.err != nil {
+		return nil, numbers.err
 	}
 	return
 }
@@ -560,10 +608,14 @@ func translateSSHFP(jr *DNSRR) (rr dns.RR, err error) {
 	if len(parts) < 3 {
 		return
 	}
+	var numbers rrNumbers
 	rr = &dns.SSHFP{
-		Algorithm:   uint8(ParseUint(parts[0])),
-		Type:        uint8(ParseUint(parts[1])),
+		Algorithm:   numbers.uint8(parts[0]),
+		Type:        numbers.uint8(parts[1]),
 		FingerPrint: parts[2],
+	}
+	if numbers.err != nil {
+		return nil, numbers.err
 	}
 	return
 }
@@ -573,15 +625,19 @@ func translateRRSIG(jr *DNSRR) (rr dns.RR, err error) {
 	if len(parts) < 9 {
 		return
 	}
+	var numbers rrNumbers
 	rrsig := &dns.RRSIG{
-		Algorithm:  uint8(ParseUint(parts[1])),
-		Labels:     uint8(ParseUint(parts[2])),
-		OrigTtl:    uint32(ParseUint(parts[3])),
-		Expiration: uint32(ParseUint(parts[4])),
-		Inception:  uint32(ParseUint(parts[5])),
-		KeyTag:     uint16(ParseUint(parts[6])),
+		Algorithm:  numbers.uint8(parts[1]),
+		Labels:     numbers.uint8(parts[2]),
+		OrigTtl:    numbers.uint32(parts[3]),
+		Expiration: numbers.uint32(parts[4]),
+		Inception:  numbers.uint32(parts[5]),
+		KeyTag:     numbers.uint16(parts[6]),
 		SignerName: parts[7],
 		Signature:  parts[8],
+	}
+	if numbers.err != nil {
+		return nil, numbers.err
 	}
 	var ok bool
 	if rrsig.TypeCovered, ok = dns.StringToType[strings.ToUpper(parts[0])]; !ok {
@@ -609,11 +665,15 @@ func translateDNSKEY(jr *DNSRR) (rr dns.RR, err error) {
 	if len(parts) < 4 {
 		return
 	}
+	var numbers rrNumbers
 	rr = &dns.DNSKEY{
-		Flags:     uint16(ParseUint(parts[0])),
-		Protocol:  uint8(ParseUint(parts[1])),
-		Algorithm: uint8(ParseUint(parts[2])),
+		Flags:     numbers.uint16(parts[0]),
+		Protocol:  numbers.uint8(parts[1]),
+		Algorithm: numbers.uint8(parts[2]),
 		PublicKey: parts[3],
+	}
+	if numbers.err != nil {
+		return nil, numbers.err
 	}
 	return
 }
@@ -623,14 +683,18 @@ func translateNSEC3(jr *DNSRR) (rr dns.RR, err error) {
 	if len(parts) < 7 {
 		return
 	}
+	var numbers rrNumbers
 	nsec3 := &dns.NSEC3{
-		Hash:       uint8(ParseUint(parts[0])),
-		Flags:      uint8(ParseUint(parts[1])),
-		Iterations: uint16(ParseUint(parts[2])),
-		SaltLength: uint8(ParseUint(parts[3])),
+		Hash:       numbers.uint8(parts[0]),
+		Flags:      numbers.uint8(parts[1]),
+		Iterations: numbers.uint16(parts[2]),
+		SaltLength: numbers.uint8(parts[3]),
 		Salt:       parts[4],
-		HashLength: uint8(ParseUint(parts[5])),
+		HashLength: numbers.uint8(parts[5]),
 		NextDomain: parts[6],
+	}
+	if numbers.err != nil {
+		return nil, numbers.err
 	}
 	for _, d := range parts[7:] {
 		if t, ok := dns.StringToType[strings.ToUpper(d)]; ok {
@@ -646,12 +710,16 @@ func translateNSEC3PARAM(jr *DNSRR) (rr dns.RR, err error) {
 	if len(parts) < 5 {
 		return
 	}
+	var numbers rrNumbers
 	rr = &dns.NSEC3PARAM{
-		Hash:       uint8(ParseUint(parts[0])),
-		Flags:      uint8(ParseUint(parts[1])),
-		Iterations: uint16(ParseUint(parts[2])),
-		SaltLength: uint8(ParseUint(parts[3])),
+		Hash:       numbers.uint8(parts[0]),
+		Flags:      numbers.uint8(parts[1]),
+		Iterations: numbers.uint16(parts[2]),
+		SaltLength: numbers.uint8(parts[3]),
 		Salt:       parts[4],
+	}
+	if numbers.err != nil {
+		return nil, numbers.err
 	}
 	return
 }
